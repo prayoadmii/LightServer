@@ -1,0 +1,53 @@
+# Network settings
+# Changing the port requires restarting the server.
+# Port the Minecraft server listens on.
+server-port: 6020
+# Maximum players allowed to join.
+max-players: 25
+
+# Server list
+# Uses classic Mojang section-sign formatting codes, not MiniMessage.
+motd: "§aLightServer §7| §fA new world awaits!"
+
+# World generation
+# Leave the seed empty to generate a random seed once on first start.
+# Keep this seed unchanged to keep the generated terrain the same after restarts.
+# Seed used for terrain and biome generation.
+world-seed: ""
+
+# Spawn location
+# X and Z are world coordinates; Y offset is above the generated terrain,
+# or above the schematic at the configured spawn column when one is loaded.
+# Enable the configured spawn point and /spawn.
+spawn-enabled: true
+# Spawn X coordinate.
+spawn-x: 0.5
+# Spawn Z coordinate.
+spawn-z: 0.5
+# Vertical offset above terrain or schematic.
+spawn-y-offset: 1.0
+# Spawn rotation yaw.
+spawn-yaw: 0.0
+# Spawn rotation pitch.
+spawn-pitch: 0.0
+
+# Sponge Schematic v3
+# Place the configured file in the server working directory.
+# Load and paste the spawn schematic.
+spawn-schematic-enabled: false
+spawn-schematic: "spawn.schem"
+# Schematic paste X coordinate.
+spawn-schematic-paste-x: 0
+# Schematic paste Y coordinate, or 'terrain' to place it just above terrain.
+spawn-schematic-paste-y: terrain
+# Schematic paste Z coordinate.
+spawn-schematic-paste-z: 0
+
+# HAProxy PROXY protocol v1/v2
+# Only enable this behind a trusted proxy and restrict the server port with a firewall.
+# Minestom requires the header but does not restrict which source IP may send one.
+# Require a PROXY protocol header on connections.
+haproxy-protocol-enabled: false
+
+# Keep this version marker at the bottom of the file.
+config-ver: 2
