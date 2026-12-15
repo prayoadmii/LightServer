@@ -7,6 +7,7 @@ max-players: 25
 
 # Server list
 # Uses classic Mojang section-sign formatting codes, not MiniMessage.
+# Use \n inside the quoted value to start a second line.
 motd: "§aLightServer §7| §fA new world awaits!"
 
 # World generation
@@ -50,4 +51,4 @@ spawn-schematic-paste-z: 0
 haproxy-protocol-enabled: false
 
 # Keep this version marker at the bottom of the file.
-config-ver: 2
+config-ver: 3

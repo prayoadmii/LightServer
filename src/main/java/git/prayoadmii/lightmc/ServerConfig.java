@@ -236,7 +236,24 @@ record ServerConfig(
         if (quote == '\'') {
             return content.replace("''", "'");
         }
-        return content.replace("\\\"", "\"").replace("\\\\", "\\");
+        StringBuilder unescaped = new StringBuilder(content.length());
+        for (int index = 0; index < content.length(); index++) {
+            char character = content.charAt(index);
+            if (character != '\\' || index + 1 == content.length()) {
+                unescaped.append(character);
+                continue;
+            }
+            char escaped = content.charAt(++index);
+            switch (escaped) {
+                case 'n' -> unescaped.append('\n');
+                case 'r' -> unescaped.append('\r');
+                case 't' -> unescaped.append('\t');
+                case '\\' -> unescaped.append('\\');
+                case '"' -> unescaped.append('"');
+                default -> unescaped.append('\\').append(escaped);
+            }
+        }
+        return unescaped.toString();
     }
 
     private static Map<String, String> defaults(long worldSeed) {
@@ -272,6 +289,7 @@ record ServerConfig(
 
                 # Server list
                 # Uses classic Mojang section-sign formatting codes, not MiniMessage.
+                # Use \n inside the quoted value to start a second line.
                 """);
         config.append("motd: ")
                 .append(yamlQuote(values.getOrDefault("motd", defaults.get("motd"))))
@@ -346,7 +364,19 @@ record ServerConfig(
     }
 
     private static String yamlQuote(String value) {
-        return '"' + value.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
+        StringBuilder quoted = new StringBuilder(value.length() + 2).append('"');
+        for (int index = 0; index < value.length(); index++) {
+            char character = value.charAt(index);
+            switch (character) {
+                case '\\' -> quoted.append("\\\\");
+                case '"' -> quoted.append("\\\"");
+                case '\n' -> quoted.append("\\n");
+                case '\r' -> quoted.append("\\r");
+                case '\t' -> quoted.append("\\t");
+                default -> quoted.append(character);
+            }
+        }
+        return quoted.append('"').toString();
     }
 
     private static String value(Map<String, String> values, Map<String, String> defaults, String key) {
