@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.prayoadmii'
-version = '1.0.0'
+version = providers.gradleProperty('version').get()
 
 java {
     toolchain {
@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'net.minestom:minestom:2026.12.14a-26.4'
+    implementation "net.minestom:minestom:${providers.gradleProperty('minestom').get()}"
     implementation 'org.slf4j:slf4j-api:2.0.20'
     runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
 }

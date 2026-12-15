@@ -8,6 +8,7 @@ import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.GameMode;
 import net.minestom.server.event.player.AsyncPlayerConfigurationEvent;
+import net.minestom.server.event.player.AsyncPlayerPreLoginEvent;
 import net.minestom.server.event.player.PlayerBlockBreakEvent;
 import net.minestom.server.event.player.PlayerBlockPlaceEvent;
 import net.minestom.server.event.player.PlayerChatEvent;
@@ -22,14 +23,20 @@ import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.LightingChunk;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.generator.GenerationUnit;
+import net.minestom.server.network.player.GameProfile;
 import net.minestom.server.ping.Status;
 import net.minestom.server.registry.RegistryKey;
 import net.minestom.server.world.biome.Biome;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 
 public final class LightServer {
     private static final int WORLD_FLOOR = 0;
@@ -43,6 +50,7 @@ public final class LightServer {
 
     public static void main(String[] args) throws IOException {
         ServerConfig config = ServerConfig.load(Path.of("config.yml"));
+        byte[] serverIcon = loadServerIcon(Path.of("server-icon.png"));
         System.setProperty("minestom.proxy-protocol", Boolean.toString(config.proxyProtocolEnabled()));
         System.setProperty("minestom.proxy-protocol.required", Boolean.toString(config.proxyProtocolEnabled()));
         if (config.proxyProtocolEnabled()) {
@@ -69,6 +77,10 @@ public final class LightServer {
         instance.setGenerator(unit -> generateTerrain(unit, terrainSeed, biomeSeed, schematic, editedBlocks));
         ServerCommands.register(instance, spawn, config.spawnEnabled());
 
+        MinecraftServer.getGlobalEventHandler().addListener(AsyncPlayerPreLoginEvent.class, event -> {
+            GameProfile profile = event.getGameProfile();
+            event.setGameProfile(new GameProfile(UUID.randomUUID(), profile.name(), profile.properties()));
+        });
         MinecraftServer.getGlobalEventHandler().addListener(AsyncPlayerConfigurationEvent.class, event -> {
             if (event.isFirstConfig()
                     && MinecraftServer.getConnectionManager().getOnlinePlayerCount()
@@ -79,11 +91,15 @@ public final class LightServer {
             event.setSpawningInstance(instance);
             event.getPlayer().setRespawnPoint(spawn);
         });
-        MinecraftServer.getGlobalEventHandler().addListener(ServerListPingEvent.class, event ->
-                event.setStatus(Status.builder(event.getStatus())
-                        .description(LegacyComponentSerializer.legacySection().deserialize(config.motd()))
-                        .playerInfo(MinecraftServer.getConnectionManager().getOnlinePlayerCount(), config.maxPlayers())
-                        .build()));
+        MinecraftServer.getGlobalEventHandler().addListener(ServerListPingEvent.class, event -> {
+            var status = Status.builder(event.getStatus())
+                    .description(LegacyComponentSerializer.legacySection().deserialize(config.motd()))
+                    .playerInfo(MinecraftServer.getConnectionManager().getOnlinePlayerCount(), config.maxPlayers());
+            if (serverIcon != null) {
+                status.favicon(serverIcon);
+            }
+            event.setStatus(status.build());
+        });
         MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent.class, event -> {
             if (event.isFirstSpawn()) {
                 event.getPlayer().setGameMode(GameMode.ADVENTURE);
@@ -133,6 +149,26 @@ public final class LightServer {
 
         LOGGER.info("Starting world with seed {}", config.worldSeed());
         server.start("0.0.0.0", config.port());
+    }
+
+    private static byte[] loadServerIcon(Path path) throws IOException {
+        if (Files.notExists(path)) {
+            return null;
+        }
+
+        byte[] pngBytes = Files.readAllBytes(path);
+        byte[] signature = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+        for (int index = 0; index < signature.length; index++) {
+            if (pngBytes.length <= index || pngBytes[index] != signature[index]) {
+                throw new IOException(path + " is not a valid PNG file");
+            }
+        }
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(pngBytes));
+        if (image == null || image.getWidth() != 64 || image.getHeight() != 64) {
+            throw new IOException(path + " must be a valid 64x64 PNG image");
+        }
+        LOGGER.info("Loaded server icon from {}", path.toAbsolutePath());
+        return pngBytes;
     }
 
     private static void announceJoin(net.minestom.server.entity.Player player) {
