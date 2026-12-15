@@ -1,0 +1,24 @@
+plugins {
+    id 'application'
+}
+
+group = 'dev.prayoadmii'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'net.minestom:minestom:2026.12.14a-26.4'
+}
+
+application {
+    mainClass = 'dev.prayoadmii.lightserver.LightServer'
+}
