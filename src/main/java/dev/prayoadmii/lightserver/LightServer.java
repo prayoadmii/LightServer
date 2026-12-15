@@ -44,7 +44,7 @@ public final class LightServer {
         MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent.class, event ->
                 event.getPlayer().setGameMode(GameMode.ADVENTURE));
 
-        server.start("127.0.0.1", 25565);
+        server.start("0.0.0.0", 25565);
         System.out.println("LightServer is listening on 127.0.0.1:25565");
     }
 }
