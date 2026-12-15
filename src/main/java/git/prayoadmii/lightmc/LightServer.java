@@ -104,7 +104,7 @@ public final class LightServer {
         });
         MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent.class, event -> {
             if (event.isFirstSpawn()) {
-                event.getPlayer().setGameMode(GameMode.SURVIVAL);
+                event.getPlayer().setGameMode(GameMode.CREATIVE);
                 announceJoin(event.getPlayer());
             }
         });

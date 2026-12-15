@@ -51,4 +51,4 @@ spawn-schematic-paste-z: 0
 haproxy-protocol-enabled: false
 
 # Keep this version marker at the bottom of the file.
-config-ver: 3
+config-ver: 2

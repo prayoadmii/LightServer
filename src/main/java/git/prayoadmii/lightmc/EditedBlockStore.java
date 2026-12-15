@@ -155,7 +155,7 @@ final class EditedBlockStore {
 
             writeEdits(path, chunkX, chunkZ, edits);
             dirtyBlocks.remove(key);
-            LOGGER.info("Saved {} edited blocks for chunk {}, {}", changes.size(), chunkX, chunkZ);
+            
             return true;
         } catch (IOException exception) {
             LOGGER.error("Could not save edited chunk {}, {}; keeping it loaded to avoid data loss",
