@@ -21,5 +21,12 @@ dependencies {
 }
 
 application {
-    mainClass = 'dev.prayoadmii.lightserver.LightServer'
+    mainClass = 'git.prayoadmii.lightmc.LightServer'
+}
+
+tasks.named('run', JavaExec) {
+    workingDir = layout.projectDirectory.dir('run').asFile
+    doFirst {
+        workingDir.mkdirs()
+    }
 }
