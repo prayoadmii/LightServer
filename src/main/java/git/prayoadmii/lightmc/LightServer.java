@@ -49,6 +49,8 @@ public final class LightServer {
     }
 
     public static void main(String[] args) throws IOException {
+        LOGGER.info("Starting LightServer...");
+
         ServerConfig config = ServerConfig.load(Path.of("config.yml"));
         byte[] serverIcon = loadServerIcon(Path.of("server-icon.png"));
         System.setProperty("minestom.proxy-protocol", Boolean.toString(config.proxyProtocolEnabled()));
@@ -102,7 +104,7 @@ public final class LightServer {
         });
         MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent.class, event -> {
             if (event.isFirstSpawn()) {
-                event.getPlayer().setGameMode(GameMode.ADVENTURE);
+                event.getPlayer().setGameMode(GameMode.SURVIVAL);
                 announceJoin(event.getPlayer());
             }
         });
